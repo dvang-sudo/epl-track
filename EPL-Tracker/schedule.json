@@ -1,0 +1,81 @@
+{
+  "season": "2025/26",
+  "last_updated": "2026-08-28T06:00:00",
+  "matchweeks": {
+    "1": {
+      "date_range": "Aug 16–17, 2025",
+      "matches": [
+        {"id": "arsenal-vs-wolves", "home": "Arsenal", "away": "Wolverhampton", "date": "2025-08-16", "time": "12:30", "venue": "Emirates Stadium", "status": "completed", "score": "2–0"},
+        {"id": "brighton-vs-everton", "home": "Brighton", "away": "Everton", "date": "2025-08-16", "time": "15:00", "venue": "Amex Stadium", "status": "completed", "score": "3–0"},
+        {"id": "newcastle-vs-southampton", "home": "Newcastle", "away": "Southampton", "date": "2025-08-16", "time": "15:00", "venue": "St James' Park", "status": "completed", "score": "1–0"},
+        {"id": "nottm-forest-vs-bournemouth", "home": "Nott'm Forest", "away": "Bournemouth", "date": "2025-08-16", "time": "15:00", "venue": "City Ground", "status": "completed", "score": "1–1"},
+        {"id": "west-ham-vs-aston-villa", "home": "West Ham", "away": "Aston Villa", "date": "2025-08-16", "time": "17:30", "venue": "London Stadium", "status": "completed", "score": "1–1"},
+        {"id": "fulham-vs-man-utd", "home": "Fulham", "away": "Man United", "date": "2025-08-16", "time": "15:00", "venue": "Craven Cottage", "status": "completed", "score": "1–0"},
+        {"id": "ipswich-vs-liverpool", "home": "Ipswich", "away": "Liverpool", "date": "2025-08-16", "time": "12:30", "venue": "Portman Road", "status": "completed", "score": "0–2"},
+        {"id": "leicester-vs-tottenham", "home": "Leicester", "away": "Tottenham", "date": "2025-08-17", "time": "14:00", "venue": "King Power Stadium", "status": "completed", "score": "1–1"},
+        {"id": "crystal-palace-vs-brentford", "home": "Crystal Palace", "away": "Brentford", "date": "2025-08-17", "time": "14:00", "venue": "Selhurst Park", "status": "completed", "score": "1–1"},
+        {"id": "man-city-vs-chelsea", "home": "Man City", "away": "Chelsea", "date": "2025-08-17", "time": "16:30", "venue": "Etihad Stadium", "status": "completed", "score": "2–0"}
+      ]
+    },
+    "2": {
+      "date_range": "Aug 23–24, 2025",
+      "matches": [
+        {"id": "aston-villa-vs-arsenal", "home": "Aston Villa", "away": "Arsenal", "date": "2025-08-23", "time": "17:30", "venue": "Villa Park", "status": "completed", "score": "0–2"},
+        {"id": "bournemouth-vs-newcastle", "home": "Bournemouth", "away": "Newcastle", "date": "2025-08-23", "time": "15:00", "venue": "Vitality Stadium", "status": "completed", "score": "0–1"},
+        {"id": "chelsea-vs-crystal-palace", "home": "Chelsea", "away": "Crystal Palace", "date": "2025-08-24", "time": "14:00", "venue": "Stamford Bridge", "status": "completed", "score": "1–0"},
+        {"id": "everton-vs-nottm-forest", "home": "Everton", "away": "Nott'm Forest", "date": "2025-08-23", "time": "15:00", "venue": "Goodison Park", "status": "completed", "score": "0–1"},
+        {"id": "liverpool-vs-brentford", "home": "Liverpool", "away": "Brentford", "date": "2025-08-24", "time": "16:30", "venue": "Anfield", "status": "completed", "score": "2–0"},
+        {"id": "man-utd-vs-brighton", "home": "Man United", "away": "Brighton", "date": "2025-08-23", "time": "12:30", "venue": "Old Trafford", "status": "completed", "score": "1–2"},
+        {"id": "southampton-vs-ipswich", "home": "Southampton", "away": "Ipswich", "date": "2025-08-23", "time": "15:00", "venue": "St Mary's Stadium", "status": "completed", "score": "1–1"},
+        {"id": "tottenham-vs-leicester", "home": "Tottenham", "away": "Leicester", "date": "2025-08-24", "time": "14:00", "venue": "Tottenham Stadium", "status": "completed", "score": "3–0"},
+        {"id": "wolves-vs-fulham", "home": "Wolverhampton", "away": "Fulham", "date": "2025-08-23", "time": "15:00", "venue": "Molineux", "status": "completed", "score": "1–1"},
+        {"id": "man-city-vs-west-ham", "home": "Man City", "away": "West Ham", "date": "2025-08-23", "time": "15:00", "venue": "Etihad Stadium", "status": "completed", "score": "3–1"}
+      ]
+    },
+    "3": {
+      "date_range": "Aug 30–31, 2025",
+      "matches": [
+        {"id": "arsenal-vs-brighton-3", "home": "Arsenal", "away": "Brighton", "date": "2025-08-30", "time": "15:00", "venue": "Emirates Stadium", "status": "scheduled"},
+        {"id": "brentford-vs-southampton-3", "home": "Brentford", "away": "Southampton", "date": "2025-08-30", "time": "15:00", "venue": "Gtech Community Stadium", "status": "scheduled"},
+        {"id": "crystal-palace-vs-west-ham-3", "home": "Crystal Palace", "away": "West Ham", "date": "2025-08-30", "time": "15:00", "venue": "Selhurst Park", "status": "scheduled"},
+        {"id": "fulham-vs-bournemouth-3", "home": "Fulham", "away": "Bournemouth", "date": "2025-08-30", "time": "15:00", "venue": "Craven Cottage", "status": "scheduled"},
+        {"id": "ipswich-vs-man-city-3", "home": "Ipswich", "away": "Man City", "date": "2025-08-30", "time": "12:30", "venue": "Portman Road", "status": "scheduled", "changed": true, "old_time": "15:00"},
+        {"id": "leicester-vs-aston-villa-3", "home": "Leicester", "away": "Aston Villa", "date": "2025-08-30", "time": "15:00", "venue": "King Power Stadium", "status": "scheduled"},
+        {"id": "liverpool-vs-man-utd-3", "home": "Liverpool", "away": "Man United", "date": "2025-08-31", "time": "16:30", "venue": "Anfield", "status": "scheduled", "changed": true, "old_time": "14:00"},
+        {"id": "newcastle-vs-tottenham-3", "home": "Newcastle", "away": "Tottenham", "date": "2025-08-30", "time": "17:30", "venue": "St James' Park", "status": "scheduled"},
+        {"id": "nottm-forest-vs-wolves-3", "home": "Nott'm Forest", "away": "Wolverhampton", "date": "2025-08-30", "time": "15:00", "venue": "City Ground", "status": "scheduled"},
+        {"id": "everton-vs-chelsea-3", "home": "Everton", "away": "Chelsea", "date": "2025-08-31", "time": "14:00", "venue": "Goodison Park", "status": "scheduled"}
+      ]
+    },
+    "4": {
+      "date_range": "Sep 13–14, 2025",
+      "matches": [
+        {"id": "aston-villa-vs-everton-4", "home": "Aston Villa", "away": "Everton", "date": "2025-09-13", "time": "15:00", "venue": "Villa Park", "status": "scheduled"},
+        {"id": "bournemouth-vs-liverpool-4", "home": "Bournemouth", "away": "Liverpool", "date": "2025-09-13", "time": "17:30", "venue": "Vitality Stadium", "status": "scheduled"},
+        {"id": "brighton-vs-nottm-forest-4", "home": "Brighton", "away": "Nott'm Forest", "date": "2025-09-13", "time": "15:00", "venue": "Amex Stadium", "status": "scheduled"},
+        {"id": "chelsea-vs-brentford-4", "home": "Chelsea", "away": "Brentford", "date": "2025-09-14", "time": "14:00", "venue": "Stamford Bridge", "status": "scheduled"},
+        {"id": "man-city-vs-arsenal-4", "home": "Man City", "away": "Arsenal", "date": "2025-09-14", "time": "16:30", "venue": "Etihad Stadium", "status": "scheduled"},
+        {"id": "man-utd-vs-crystal-palace-4", "home": "Man United", "away": "Crystal Palace", "date": "2025-09-13", "time": "15:00", "venue": "Old Trafford", "status": "scheduled"},
+        {"id": "southampton-vs-newcastle-4", "home": "Southampton", "away": "Newcastle", "date": "2025-09-13", "time": "12:30", "venue": "St Mary's Stadium", "status": "scheduled"},
+        {"id": "tottenham-vs-fulham-4", "home": "Tottenham", "away": "Fulham", "date": "2025-09-13", "time": "15:00", "venue": "Tottenham Stadium", "status": "scheduled"},
+        {"id": "west-ham-vs-ipswich-4", "home": "West Ham", "away": "Ipswich", "date": "2025-09-14", "time": "14:00", "venue": "London Stadium", "status": "scheduled"},
+        {"id": "wolves-vs-leicester-4", "home": "Wolverhampton", "away": "Leicester", "date": "2025-09-13", "time": "15:00", "venue": "Molineux", "status": "scheduled"}
+      ]
+    },
+    "5": {
+      "date_range": "Sep 20–21, 2025",
+      "matches": [
+        {"id": "arsenal-vs-man-city-5", "home": "Arsenal", "away": "Man City", "date": "2025-09-21", "time": "16:30", "venue": "Emirates Stadium", "status": "scheduled"},
+        {"id": "brentford-vs-wolves-5", "home": "Brentford", "away": "Wolverhampton", "date": "2025-09-20", "time": "15:00", "venue": "Gtech Community Stadium", "status": "scheduled"},
+        {"id": "crystal-palace-vs-man-utd-5", "home": "Crystal Palace", "away": "Man United", "date": "2025-09-20", "time": "15:00", "venue": "Selhurst Park", "status": "scheduled"},
+        {"id": "everton-vs-bournemouth-5", "home": "Everton", "away": "Bournemouth", "date": "2025-09-20", "time": "15:00", "venue": "Goodison Park", "status": "scheduled"},
+        {"id": "fulham-vs-aston-villa-5", "home": "Fulham", "away": "Aston Villa", "date": "2025-09-20", "time": "15:00", "venue": "Craven Cottage", "status": "scheduled"},
+        {"id": "ipswich-vs-chelsea-5", "home": "Ipswich", "away": "Chelsea", "date": "2025-09-20", "time": "12:30", "venue": "Portman Road", "status": "scheduled"},
+        {"id": "leicester-vs-brighton-5", "home": "Leicester", "away": "Brighton", "date": "2025-09-20", "time": "15:00", "venue": "King Power Stadium", "status": "scheduled"},
+        {"id": "liverpool-vs-southampton-5", "home": "Liverpool", "away": "Southampton", "date": "2025-09-20", "time": "17:30", "venue": "Anfield", "status": "scheduled"},
+        {"id": "newcastle-vs-nottm-forest-5", "home": "Newcastle", "away": "Nott'm Forest", "date": "2025-09-21", "time": "14:00", "venue": "St James' Park", "status": "scheduled"},
+        {"id": "tottenham-vs-west-ham-5", "home": "Tottenham", "away": "West Ham", "date": "2025-09-21", "time": "14:00", "venue": "Tottenham Stadium", "status": "scheduled"}
+      ]
+    }
+  }
+}

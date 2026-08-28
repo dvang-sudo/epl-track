@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPL Match Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --plum: #37003C;
+      --plum-deep: #1a001d;
+      --plum-light: #5a0062;
+      --mint: #00FF87;
+      --mint-dim: #00cc6a;
+      --cyan: #04F5FF;
+      --white: #FFFFFF;
+      --off-white: #F8F7FC;
+      --gray-100: #EDEDF0;
+      --gray-200: #D4D4DA;
+      --gray-400: #9898A2;
+      --gray-600: #5C5C6B;
+      --gray-800: #2A2A35;
+      --change-bg: rgba(0, 255, 135, 0.08);
+      --card-radius: 10px;
+      --transition: 180ms ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--off-white);
+      color: var(--gray-800);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    .header {
+      background: linear-gradient(135deg, var(--plum-deep) 0%, var(--plum) 60%, var(--plum-light) 100%);
+      color: var(--white);
+      padding: 0 0 2rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -40px;
+      left: -5%;
+      width: 110%;
+      height: 80px;
+      background: var(--off-white);
+      border-radius: 50% 50% 0 0;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--mint);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span { color: var(--mint); }
+
+    .season-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: rgba(255,255,255,0.12);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .header-meta {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .header-meta strong { color: var(--white); font-weight: 500; }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+      display: inline-block;
+      margin-right: 4px;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* ─── Matchweek Tabs ─── */
+    .tabs-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: 0 0 auto;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--white);
+      color: var(--gray-600);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .tab:hover {
+      border-color: var(--plum);
+      color: var(--plum);
+    }
+
+    .tab.active {
+      background: var(--plum);
+      color: var(--white);
+      border-color: var(--plum);
+    }
+
+    .tab .change-dot {
+      width: 6px; height: 6px;
+      background: var(--mint);
+      border-radius: 50%;
+      display: inline-block;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    /* ─── Main Content ─── */
+    .main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .week-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .week-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--plum);
+    }
+
+    .week-dates {
+      font-size: 0.82rem;
+      color: var(--gray-400);
+    }
+
+    /* ─── Match Cards ─── */
+    .matches { display: flex; flex-direction: column; gap: 8px; }
+
+    .match-card {
+      background: var(--white);
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--card-radius);
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .match-card:hover {
+      border-color: var(--gray-200);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .match-card.changed {
+      background: var(--change-bg);
+      border-color: rgba(0, 204, 106, 0.3);
+    }
+
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .team.away { justify-content: flex-end; text-align: right; }
+
+    .team-crest {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gray-100);
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      flex-shrink: 0;
+    }
+
+    .match-center {
+      text-align: center;
+      min-width: 140px;
+    }
+
+    .match-time-row {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .match-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--gray-800);
+    }
+
+    .match-time.updated {
+      color: var(--mint-dim);
+      font-weight: 700;
+    }
+
+    .tz-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tz-label.updated {
+      color: var(--mint-dim);
+    }
+
+    .time-divider {
+      width: 3px; height: 3px;
+      background: var(--gray-200);
+      border-radius: 50%;
+      display: inline-block;
+      margin: 0 2px;
+      vertical-align: middle;
+    }
+
+    .old-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gray-400);
+      text-decoration: line-through;
+      margin-bottom: 2px;
+    }
+
+    .match-date-line {
+      font-size: 0.72rem;
+      color: var(--gray-400);
+      margin-top: 3px;
+    }
+
+    /* Date group header above match cards */
+    .date-group-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 1.25rem 0 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gray-600);
+    }
+
+    .date-group-header:first-child { margin-top: 0; }
+
+    .date-group-header .dg-line {
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+
+    .match-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--plum);
+      letter-spacing: 0.05em;
+    }
+
+    .match-status {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .status-completed { color: var(--gray-400); }
+    .status-live { color: #e53935; }
+    .status-scheduled { color: var(--gray-600); }
+
+    .venue-line {
+      grid-column: 1 / -1;
+      font-size: 0.72rem;
+      color: var(--gray-400);
+      text-align: center;
+      border-top: 1px solid var(--gray-100);
+      padding-top: 0.6rem;
+      margin-top: 0.25rem;
+    }
+
+    /* ─── Legend ─── */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: 2rem;
+      padding: 0.85rem 1rem;
+      background: var(--white);
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--card-radius);
+      font-size: 0.78rem;
+      color: var(--gray-600);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+
+    .legend-swatch {
+      width: 12px; height: 12px;
+      border-radius: 3px;
+    }
+
+    .legend-swatch.changed-swatch {
+      background: var(--change-bg);
+      border: 1.5px solid rgba(0, 204, 106, 0.3);
+    }
+
+    .legend-swatch.time-swatch {
+      background: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--mint-dim);
+      width: auto;
+    }
+
+    /* ─── Footer ─── */
+    .footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      border-top: 1px solid var(--gray-100);
+    }
+
+    /* ─── Loading & Error ─── */
+    .loading {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--gray-400);
+    }
+
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--plum);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      text-align: center;
+      padding: 2rem;
+      color: #c62828;
+      background: #fce4ec;
+      border-radius: var(--card-radius);
+    }
+
+    /* ─── Email Panel ─── */
+    .email-section {
+      margin-top: 2rem;
+    }
+
+    .email-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.6rem 1.1rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--white);
+      color: var(--plum);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .email-toggle-btn:hover {
+      border-color: var(--plum);
+      box-shadow: 0 2px 8px rgba(55,0,60,0.08);
+    }
+
+    .email-toggle-btn .arrow {
+      transition: transform var(--transition);
+      font-size: 0.7rem;
+    }
+
+    .email-toggle-btn.open .arrow { transform: rotate(180deg); }
+
+    .email-panel {
+      margin-top: 0.75rem;
+      background: var(--white);
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      display: none;
+    }
+
+    .email-panel.visible { display: block; }
+
+    .email-panel-header {
+      padding: 1rem 1.25rem 0.75rem;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .email-panel-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--plum);
+    }
+
+    .smtp-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .smtp-badge.configured {
+      background: rgba(0, 204, 106, 0.12);
+      color: var(--mint-dim);
+    }
+
+    .smtp-badge.not-configured {
+      background: rgba(229, 57, 53, 0.1);
+      color: #c62828;
+    }
+
+    .email-add-form {
+      display: flex;
+      gap: 8px;
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--gray-100);
+      background: var(--off-white);
+    }
+
+    .email-add-form input {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color var(--transition);
+      min-width: 0;
+    }
+
+    .email-add-form input:focus { border-color: var(--plum); }
+
+    .email-add-form input::placeholder { color: var(--gray-400); }
+
+    .btn {
+      padding: 0.55rem 1rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--plum);
+      color: var(--white);
+    }
+
+    .btn-primary:hover { background: var(--plum-light); }
+
+    .btn-primary:disabled {
+      background: var(--gray-200);
+      color: var(--gray-400);
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gray-600);
+      border: 1.5px solid var(--gray-200);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gray-400);
+      color: var(--gray-800);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: #c62828;
+      border: 1.5px solid rgba(198, 40, 40, 0.2);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(198, 40, 40, 0.06);
+      border-color: rgba(198, 40, 40, 0.4);
+    }
+
+    .subscriber-list {
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .subscriber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.7rem 1.25rem;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.85rem;
+      transition: background var(--transition);
+    }
+
+    .subscriber-row:last-child { border-bottom: none; }
+
+    .subscriber-row:hover { background: rgba(0,0,0,0.015); }
+
+    .subscriber-row.inactive { opacity: 0.45; }
+
+    .sub-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--gray-100);
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .sub-info { flex: 1; min-width: 0; }
+
+    .sub-name {
+      font-weight: 600;
+      color: var(--gray-800);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-email {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-source {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--gray-100);
+      color: var(--gray-600);
+      flex-shrink: 0;
+    }
+
+    .sub-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sub-toggle {
+      width: 36px; height: 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: background var(--transition);
+      flex-shrink: 0;
+    }
+
+    .sub-toggle.on { background: var(--mint-dim); }
+    .sub-toggle.off { background: var(--gray-200); }
+
+    .sub-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--white);
+      transition: left var(--transition);
+    }
+
+    .sub-toggle.on::after { left: 18px; }
+    .sub-toggle.off::after { left: 2px; }
+
+    .email-panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--gray-100);
+      background: var(--off-white);
+    }
+
+    .sub-count {
+      font-size: 0.78rem;
+      color: var(--gray-400);
+    }
+
+    .empty-subs {
+      padding: 2rem 1.25rem;
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      padding: 0.65rem 1.25rem;
+      background: var(--gray-800);
+      color: var(--white);
+      font-size: 0.82rem;
+      font-weight: 500;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: all 300ms ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── SMTP Config Modal ─── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 300;
+      display: none;
+      place-items: center;
+    }
+
+    .modal-overlay.open { display: grid; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 12px;
+      width: 420px;
+      max-width: calc(100vw - 2rem);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--plum);
+    }
+
+    .modal-body { padding: 1.25rem; }
+
+    .modal-body p {
+      font-size: 0.8rem;
+      color: var(--gray-600);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .modal-body a {
+      color: var(--plum);
+      text-decoration: underline;
+    }
+
+    .field { margin-bottom: 0.85rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .field input:focus { border-color: var(--plum); }
+
+    .modal-footer {
+      padding: 0.85rem 1.25rem;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* ─── Changes Dropdown ─── */
+    .changes-trigger {
+      position: relative;
+    }
+
+    .changes-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.4rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .changes-btn:hover {
+      background: rgba(255,255,255,0.18);
+      color: var(--white);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .changes-btn.has-changes {
+      background: rgba(0, 255, 135, 0.15);
+      border-color: rgba(0, 255, 135, 0.35);
+      color: var(--mint);
+    }
+
+    .changes-btn.has-changes:hover {
+      background: rgba(0, 255, 135, 0.25);
+    }
+
+    .changes-btn .bell {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .changes-badge {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+      background: var(--mint);
+      color: var(--plum-deep);
+      border-radius: 9px;
+    }
+
+    .changes-dropdown {
+      position: fixed;
+      top: 80px;
+      right: 24px;
+      width: 400px;
+      height: 420px;
+      min-height: 200px;
+      max-height: calc(100vh - 100px);
+      background: var(--white);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--card-radius);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.06);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .changes-dropdown.open { display: flex; }
+
+    .changes-dropdown.expanded {
+      height: calc(100vh - 100px);
+    }
+
+    .changes-dd-header {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .changes-dd-header h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--plum);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .changes-dd-header h3 .dd-count {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--mint);
+      color: var(--plum-deep);
+      padding: 1px 7px;
+      border-radius: 8px;
+    }
+
+    .changes-dd-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .changes-dd-icon-btn {
+      width: 28px; height: 28px;
+      background: var(--gray-100);
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--gray-600);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .changes-dd-icon-btn:hover {
+      background: var(--gray-200);
+      color: var(--gray-800);
+    }
+
+    .changes-dd-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-behavior: smooth;
+    }
+
+    /* Styled scrollbar */
+    .changes-dd-body::-webkit-scrollbar { width: 6px; }
+    .changes-dd-body::-webkit-scrollbar-track { background: transparent; }
+    .changes-dd-body::-webkit-scrollbar-thumb {
+      background: var(--gray-200);
+      border-radius: 3px;
+    }
+    .changes-dd-body::-webkit-scrollbar-thumb:hover { background: var(--gray-400); }
+
+    /* Drag-resize handle */
+    .changes-dd-resize {
+      flex-shrink: 0;
+      height: 18px;
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--gray-100);
+      background: var(--off-white);
+      user-select: none;
+    }
+
+    .changes-dd-resize .grip {
+      width: 32px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--gray-200);
+      transition: background var(--transition);
+    }
+
+    .changes-dd-resize:hover .grip { background: var(--gray-400); }
+
+    /* Scroll fade hint at bottom */
+    .changes-dd-scroll-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .changes-dd-scroll-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 6px;
+      height: 28px;
+      background: linear-gradient(transparent, var(--white));
+      pointer-events: none;
+      z-index: 1;
+      opacity: 1;
+      transition: opacity var(--transition);
+    }
+
+    .changes-dd-scroll-wrap.at-bottom::after { opacity: 0; }
+
+    .changes-dd-empty {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 0.85rem;
+    }
+
+    .change-item {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--gray-100);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .change-item:last-child { border-bottom: none; }
+    .change-item:hover { background: var(--off-white); }
+
+    .change-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .change-item-teams {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .change-item-mw {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      background: var(--gray-100);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .change-item-date {
+      font-size: 0.72rem;
+      color: var(--gray-400);
+      margin-bottom: 6px;
+    }
+
+    .change-item-times {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .change-old {
+      color: var(--gray-400);
+      text-decoration: line-through;
+    }
+
+    .change-arrow {
+      color: var(--gray-300);
+      font-size: 0.7rem;
+    }
+
+    .change-new {
+      color: var(--mint-dim);
+      font-weight: 700;
+    }
+
+    .change-tz {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      letter-spacing: 0.03em;
+      margin-left: auto;
+    }
+
+    /* Overlay to close dropdown when clicking outside */
+    .changes-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 199;
+      display: none;
+    }
+
+    .changes-overlay.open { display: block; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 640px) {
+      .header-inner { padding: 1.5rem 1rem 0.75rem; }
+      .header-top { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      .tabs-wrap, .main { padding-left: 1rem; padding-right: 1rem; }
+
+      .match-card {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        text-align: center;
+        padding: 0.85rem 1rem;
+      }
+
+      .team, .team.away {
+        justify-content: center;
+        text-align: center;
+      }
+
+      .venue-line { margin-top: 0; }
+      .header-meta { flex-direction: column; gap: 0.35rem; }
+      .legend { flex-wrap: wrap; }
+      .email-add-form { flex-wrap: wrap; }
+      .email-add-form input { flex: 1 1 100%; }
+      .email-panel-footer { flex-wrap: wrap; gap: 8px; }
+      .subscriber-row { flex-wrap: wrap; }
+      .changes-dropdown {
+        width: calc(100vw - 1.5rem);
+        right: 0.75rem;
+        left: 0.75rem;
+        top: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Header ─── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">⚽</div>
+          <h1>EPL <span>Tracker</span></h1>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="changes-trigger" id="changesTrigger">
+            <button class="changes-btn" id="changesBtn" onclick="toggleChangesDropdown()">
+              <span class="bell">🔔</span>
+              <span id="changesBtnLabel">Changes</span>
+              <span class="changes-badge" id="changesBadge" style="display:none">0</span>
+            </button>
+            <div class="changes-dropdown" id="changesDropdown">
+              <div class="changes-dd-header">
+                <h3>Schedule Changes <span class="dd-count" id="ddCount">0</span></h3>
+                <div class="changes-dd-actions">
+                  <button class="changes-dd-icon-btn" id="expandBtn" onclick="toggleExpandDropdown()" title="Expand / Collapse">⤢</button>
+                  <button class="changes-dd-icon-btn" onclick="closeChangesDropdown()" title="Close">✕</button>
+                </div>
+              </div>
+              <div class="changes-dd-scroll-wrap" id="scrollWrap">
+                <div class="changes-dd-body" id="changesBody">
+                  <div class="changes-dd-empty">No time changes detected.</div>
+                </div>
+              </div>
+              <div class="changes-dd-resize" id="resizeHandle">
+                <div class="grip"></div>
+              </div>
+            </div>
+          </div>
+          <div class="season-badge" id="seasonBadge">2025/26</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div>
+          <span class="status-dot"></span>
+          <strong>Auto-updating</strong> — 06:00 · 14:00 · 22:00 MT
+        </div>
+        <div>Last checked: <strong id="lastUpdated">—</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Matchweek Tabs ─── -->
+  <nav class="tabs-wrap">
+    <div class="tabs" id="tabContainer"></div>
+  </nav>
+
+  <!-- ─── Main Content ─── -->
+  <main class="main">
+    <div id="content">
+      <div class="loading">
+        <div class="spinner"></div>
+        Loading fixtures…
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-swatch changed-swatch"></div>
+        Time changed since baseline
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch time-swatch" style="color:var(--mint-dim);font-weight:700">10:00</div>
+        Updated time (green)
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch time-swatch" style="color:var(--gray-400);text-decoration:line-through;font-weight:400">15:00</div>
+        Previous time
+      </div>
+      <div class="legend-item" style="margin-left:auto;opacity:0.7">
+        Times shown in UK + ET
+      </div>
+    </div>
+
+    <!-- ─── Email Notifications Panel ─── -->
+    <div class="email-section">
+      <button class="email-toggle-btn" id="emailToggleBtn" onclick="toggleEmailPanel()">
+        ✉ Email Notifications <span class="arrow">▼</span>
+      </button>
+
+      <div class="email-panel" id="emailPanel">
+        <div class="email-panel-header">
+          <h3>Notification Subscribers</h3>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="changes-dd-icon-btn" onclick="openSmtpModal()" title="Email (EmailJS) settings" style="font-size:0.95rem">⚙</button>
+            <span class="smtp-badge" id="smtpBadge">checking…</span>
+          </div>
+        </div>
+
+        <div class="email-add-form">
+          <input type="text" id="newSubName" placeholder="Name (optional)">
+          <input type="email" id="newSubEmail" placeholder="email@example.com">
+          <button class="btn btn-primary" id="addSubBtn" onclick="addSubscriber()">Add</button>
+        </div>
+
+        <div class="subscriber-list" id="subscriberList">
+          <div class="empty-subs">Loading…</div>
+        </div>
+
+        <div class="email-panel-footer">
+          <span class="sub-count" id="subCount">0 subscribers</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" onclick="sendTestEmail()">Send Test Email</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Overlay to close changes dropdown -->
+  <div class="changes-overlay" id="changesOverlay" onclick="closeChangesDropdown()"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    Data sourced from premierleague.com · Checks run automatically at 06:00, 14:00, and 22:00 MT<br>
+    <small style="opacity:0.6">Baseline resets each day on first page load · All data stored in your browser</small>
+  </footer>
+
+  <!-- ─── EmailJS Config Modal ─── -->
+  <div class="modal-overlay" id="smtpModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Email Settings (EmailJS)</h3>
+        <button class="changes-dd-icon-btn" onclick="closeSmtpModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          This site uses <a href="https://www.emailjs.com/" target="_blank">EmailJS</a> to send
+          change notifications from the browser — no server needed. The free tier allows 200 emails/month.
+          Create an account, set up a service + template, then paste your keys below.
+        </p>
+        <div class="field">
+          <label>Public Key</label>
+          <input type="text" id="ejsPublicKey" placeholder="e.g. abc123XYZ">
+        </div>
+        <div class="field">
+          <label>Service ID</label>
+          <input type="text" id="ejsServiceId" placeholder="e.g. service_xyz">
+        </div>
+        <div class="field">
+          <label>Template ID</label>
+          <input type="text" id="ejsTemplateId" placeholder="e.g. template_abc">
+        </div>
+        <p style="font-size:0.72rem;margin-top:0.5rem">
+          Your template should use variables: <code>{{to_email}}</code>, <code>{{to_name}}</code>,
+          <code>{{subject}}</code>, <code>{{message}}</code>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="clearSmtpConfig()">Clear</button>
+        <button class="btn btn-primary" onclick="saveSmtpConfig()">Save</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // ─── State ───
+    let scheduleData = null;
+    let activeWeek = null;
+
+    // ─── Helpers ───
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      try {
+        const d = new Date(dateStr + 'T00:00:00');
+        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      } catch { return dateStr; }
+    }
+
+    function formatDateShort(dateStr) {
+      if (!dateStr) return '';
+      try {
+        const d = new Date(dateStr + 'T00:00:00');
+        return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      } catch { return dateStr; }
+    }
+
+    function formatTime(timeStr) {
+      if (!timeStr || timeStr === 'TBD') return 'TBD';
+      return timeStr;
+    }
+
+    /**
+     * Convert a UK time (BST in summer / GMT in winter) to US Eastern.
+     * BST = UTC+1, EDT = UTC-4 → offset is -5h during summer (Mar–Oct).
+     * GMT = UTC+0, EST = UTC-5 → offset is -5h during winter (Nov–Feb).
+     * For simplicity we use the match date to pick the right offset.
+     */
+    function ukToET(timeStr, dateStr) {
+      if (!timeStr || timeStr === 'TBD') return 'TBD';
+      try {
+        const [hh, mm] = timeStr.split(':').map(Number);
+        // Determine if the match date falls in BST (last Sun Mar – last Sun Oct)
+        const d = dateStr ? new Date(dateStr + 'T12:00:00Z') : new Date();
+        const month = d.getUTCMonth(); // 0-indexed
+        const isBST = month >= 2 && month <= 9; // Mar(2)–Oct(9) rough approx
+        // BST→EDT: -5h  |  GMT→EST: -5h  (both happen to be -5)
+        let etH = hh - 5;
+        let etM = mm;
+        let dayShift = '';
+        if (etH < 0) {
+          etH += 24;
+          dayShift = ''; // previous day, but we note it
+        }
+        return `${String(etH).padStart(2, '0')}:${String(etM).padStart(2, '0')}`;
+      } catch {
+        return timeStr;
+      }
+    }
+
+    function teamAbbrev(name) {
+      const map = {
+        'Arsenal': 'ARS', 'Aston Villa': 'AVL', 'Bournemouth': 'BOU',
+        'Brentford': 'BRE', 'Brighton': 'BHA', 'Chelsea': 'CHE',
+        'Crystal Palace': 'CRY', 'Everton': 'EVE', 'Fulham': 'FUL',
+        'Ipswich': 'IPS', 'Leicester': 'LEI', 'Liverpool': 'LIV',
+        'Man City': 'MCI', 'Man United': 'MUN', "Nott'm Forest": 'NFO',
+        'Newcastle': 'NEW', 'Southampton': 'SOU', 'Tottenham': 'TOT',
+        'West Ham': 'WHU', 'Wolverhampton': 'WOL',
+      };
+      return map[name] || name.substring(0, 3).toUpperCase();
+    }
+
+    // ─── Fetch Data ───
+    // Pure static version: fetch schedule.json from the same directory,
+    // compare against localStorage baseline, detect changes in-browser.
+
+    const STORAGE_KEY_BASELINE = 'epl_baseline';
+    const STORAGE_KEY_CHANGES  = 'epl_changes';
+    const STORAGE_KEY_SUBS     = 'epl_subscribers';
+    const STORAGE_KEY_SMTP     = 'epl_smtp';
+    const STORAGE_KEY_LAST_BASELINE_DATE = 'epl_baseline_date';
+
+    function lsGet(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+      catch { return fallback; }
+    }
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function today() { return new Date().toISOString().slice(0, 10); }
+
+    // Compare two schedule objects, return list of changed matches
+    function compareSchedules(baseline, current) {
+      const changes = [];
+      const bWeeks = baseline.matchweeks || {};
+      const cWeeks = current.matchweeks || {};
+      for (const [weekNum, weekData] of Object.entries(cWeeks)) {
+        const bMatches = {};
+        if (bWeeks[weekNum]) {
+          for (const m of (bWeeks[weekNum].matches || [])) bMatches[m.id] = m;
+        }
+        for (const match of (weekData.matches || [])) {
+          const old = bMatches[match.id];
+          if (old && (old.time !== match.time || old.date !== match.date)) {
+            changes.push({
+              matchweek: weekNum, match_id: match.id,
+              home: match.home, away: match.away,
+              old_time: old.time, new_time: match.time,
+              old_date: old.date, new_date: match.date,
+            });
+          }
+        }
+      }
+      return changes;
+    }
+
+    // Apply change markers onto the schedule so the UI highlights them
+    function applyChanges(schedule, changes) {
+      const changeMap = {};
+      for (const c of changes) changeMap[c.match_id] = c;
+      for (const weekData of Object.values(schedule.matchweeks || {})) {
+        for (const m of (weekData.matches || [])) {
+          if (changeMap[m.id]) {
+            m.changed = true;
+            m.old_time = changeMap[m.id].old_time;
+            m.old_date = changeMap[m.id].old_date;
+          }
+        }
+      }
+      return schedule;
+    }
+
+    async function loadSchedule() {
+      try {
+        // Fetch the schedule JSON (sits next to this HTML file)
+        const resp = await fetch('schedule.json?t=' + Date.now());
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        let schedule = await resp.json();
+
+        // ── Baseline logic (runs in-browser) ──
+        const todayStr = today();
+        const baselineDate = lsGet(STORAGE_KEY_LAST_BASELINE_DATE, '');
+        let baseline = lsGet(STORAGE_KEY_BASELINE, null);
+
+        // First load of the day (or first ever) → set baseline
+        if (!baseline || baselineDate !== todayStr) {
+          // Strip any change markers for a clean baseline
+          const cleanBaseline = JSON.parse(JSON.stringify(schedule));
+          for (const wd of Object.values(cleanBaseline.matchweeks || {}))
+            for (const m of (wd.matches || [])) { delete m.changed; delete m.old_time; delete m.old_date; }
+          lsSet(STORAGE_KEY_BASELINE, cleanBaseline);
+          lsSet(STORAGE_KEY_LAST_BASELINE_DATE, todayStr);
+          lsSet(STORAGE_KEY_CHANGES, []);
+          baseline = cleanBaseline;
+        }
+
+        // Compare against baseline
+        const newChanges = compareSchedules(baseline, schedule);
+        const prevChanges = lsGet(STORAGE_KEY_CHANGES, []);
+        const seenIds = new Set(prevChanges.map(c => c.match_id));
+        const merged = [...prevChanges, ...newChanges.filter(c => !seenIds.has(c.match_id))];
+        lsSet(STORAGE_KEY_CHANGES, merged);
+
+        // Mark changed matches for the UI
+        schedule = applyChanges(schedule, merged);
+
+        scheduleData = schedule;
+        renderAll();
+
+        // Send email if EmailJS is configured and there are new changes
+        if (newChanges.length > 0) {
+          sendEmailJSNotification(newChanges);
+        }
+
+      } catch (err) {
+        // Fallback: try to load from localStorage if fetch fails (offline / file:// protocol)
+        const cached = lsGet('epl_last_schedule', null);
+        if (cached) {
+          scheduleData = cached;
+          renderAll();
+        } else {
+          document.getElementById('content').innerHTML =
+            `<div class="error-msg">
+              Could not load schedule.json — make sure it's in the same folder as this HTML file.
+              <br><br><small>${err.message}</small>
+            </div>`;
+        }
+        return;
+      }
+
+      // Cache for offline use
+      lsSet('epl_last_schedule', scheduleData);
+    }
+
+    // ─── Render ───
+    function renderAll() {
+      if (!scheduleData) return;
+
+      // Season badge
+      document.getElementById('seasonBadge').textContent = scheduleData.season || '2025/26';
+
+      // Last updated
+      if (scheduleData.last_updated) {
+        const d = new Date(scheduleData.last_updated);
+        document.getElementById('lastUpdated').textContent =
+          d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      // Tabs
+      const weeks = Object.keys(scheduleData.matchweeks || {})
+        .sort((a, b) => parseInt(a) - parseInt(b));
+      if (!activeWeek && weeks.length) activeWeek = weeks[0];
+
+      const tabContainer = document.getElementById('tabContainer');
+      tabContainer.innerHTML = '';
+      weeks.forEach(w => {
+        const weekData = scheduleData.matchweeks[w];
+        const hasChanges = weekData.matches.some(m => m.changed);
+        const btn = document.createElement('button');
+        btn.className = `tab${w === activeWeek ? ' active' : ''}`;
+        btn.innerHTML = `MW ${w}${hasChanges ? '<span class="change-dot"></span>' : ''}`;
+        btn.onclick = () => {
+          activeWeek = w;
+          renderAll();
+        };
+        tabContainer.appendChild(btn);
+      });
+
+      // Scroll active tab into view
+      const activeTab = tabContainer.querySelector('.tab.active');
+      if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+      // Matches
+      renderMatchweek(activeWeek);
+
+      // Changes dropdown
+      renderChangesDropdown();
+    }
+
+    // ═══════════════════════════════════════
+    // Changes Dropdown
+    // ═══════════════════════════════════════
+    let changesDropdownOpen = false;
+    let changesExpanded = false;
+
+    function getChangedMatches() {
+      if (!scheduleData || !scheduleData.matchweeks) return [];
+      const changed = [];
+      for (const [weekNum, weekData] of Object.entries(scheduleData.matchweeks)) {
+        for (const m of weekData.matches) {
+          if (m.changed) {
+            changed.push({ ...m, matchweek: weekNum });
+          }
+        }
+      }
+      changed.sort((a, b) => {
+        const dc = (a.date || '').localeCompare(b.date || '');
+        if (dc !== 0) return dc;
+        return (a.time || '').localeCompare(b.time || '');
+      });
+      return changed;
+    }
+
+    function renderChangesDropdown() {
+      const changed = getChangedMatches();
+      const count = changed.length;
+
+      const btn = document.getElementById('changesBtn');
+      const badge = document.getElementById('changesBadge');
+      const label = document.getElementById('changesBtnLabel');
+
+      if (count > 0) {
+        btn.classList.add('has-changes');
+        badge.style.display = '';
+        badge.textContent = count;
+        label.textContent = 'Changes';
+      } else {
+        btn.classList.remove('has-changes');
+        badge.style.display = 'none';
+        label.textContent = 'No Changes';
+      }
+
+      document.getElementById('ddCount').textContent = count;
+
+      const body = document.getElementById('changesBody');
+      if (count === 0) {
+        body.innerHTML = '<div class="changes-dd-empty">No time changes detected today.</div>';
+        return;
+      }
+
+      let html = '';
+      changed.forEach(m => {
+        const oldET = ukToET(m.old_time, m.date);
+        const newET = ukToET(m.time, m.date);
+        html += `
+          <div class="change-item" onclick="jumpToMatch('${m.matchweek}', '${m.id}')">
+            <div class="change-item-top">
+              <span class="change-item-teams">${m.home} vs ${m.away}</span>
+              <span class="change-item-mw">MW ${m.matchweek}</span>
+            </div>
+            <div class="change-item-date">${formatDate(m.date)}</div>
+            <div class="change-item-times">
+              <span class="change-old">${formatTime(m.old_time)}</span>
+              <span class="change-arrow">→</span>
+              <span class="change-new">${formatTime(m.time)}</span>
+              <span class="change-tz">UK</span>
+            </div>
+            <div class="change-item-times" style="margin-top:2px">
+              <span class="change-old">${oldET}</span>
+              <span class="change-arrow">→</span>
+              <span class="change-new">${newET}</span>
+              <span class="change-tz">ET</span>
+            </div>
+          </div>
+        `;
+      });
+
+      body.innerHTML = html;
+      updateScrollFade();
+    }
+
+    function toggleChangesDropdown() {
+      changesDropdownOpen = !changesDropdownOpen;
+      document.getElementById('changesDropdown').classList.toggle('open', changesDropdownOpen);
+      document.getElementById('changesOverlay').classList.toggle('open', changesDropdownOpen);
+      if (changesDropdownOpen) {
+        requestAnimationFrame(updateScrollFade);
+      }
+    }
+
+    function closeChangesDropdown() {
+      changesDropdownOpen = false;
+      document.getElementById('changesDropdown').classList.remove('open');
+      document.getElementById('changesOverlay').classList.remove('open');
+    }
+
+    function toggleExpandDropdown() {
+      changesExpanded = !changesExpanded;
+      const dd = document.getElementById('changesDropdown');
+      const btn = document.getElementById('expandBtn');
+      dd.classList.toggle('expanded', changesExpanded);
+      btn.textContent = changesExpanded ? '⤡' : '⤢';
+      btn.title = changesExpanded ? 'Collapse' : 'Expand';
+      requestAnimationFrame(updateScrollFade);
+    }
+
+    function jumpToMatch(weekNum, matchId) {
+      closeChangesDropdown();
+      activeWeek = weekNum;
+      renderAll();
+      requestAnimationFrame(() => {
+        const cards = document.querySelectorAll('.match-card.changed');
+        for (const card of cards) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.style.transition = 'box-shadow 300ms ease';
+          card.style.boxShadow = '0 0 0 3px rgba(0,204,106,0.5)';
+          setTimeout(() => { card.style.boxShadow = ''; }, 2000);
+          break;
+        }
+      });
+    }
+
+    // ── Scroll fade: hide bottom gradient when scrolled to end ──
+    function updateScrollFade() {
+      const body = document.getElementById('changesBody');
+      const wrap = document.getElementById('scrollWrap');
+      if (!body || !wrap) return;
+      const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 8;
+      wrap.classList.toggle('at-bottom', atBottom);
+    }
+
+    document.getElementById('changesBody').addEventListener('scroll', updateScrollFade);
+
+    // ── Drag-to-resize handle ──
+    (function initResizeHandle() {
+      const handle = document.getElementById('resizeHandle');
+      const dropdown = document.getElementById('changesDropdown');
+      let startY = 0;
+      let startH = 0;
+      let dragging = false;
+
+      function onPointerDown(e) {
+        e.preventDefault();
+        dragging = true;
+        startY = e.clientY;
+        startH = dropdown.offsetHeight;
+        document.body.style.cursor = 'ns-resize';
+        document.body.style.userSelect = 'none';
+        // Remove expanded class while manually resizing
+        dropdown.classList.remove('expanded');
+        changesExpanded = false;
+        document.getElementById('expandBtn').textContent = '⤢';
+      }
+
+      function onPointerMove(e) {
+        if (!dragging) return;
+        const delta = e.clientY - startY;
+        const minH = 200;
+        const maxH = window.innerHeight - 100;
+        const newH = Math.max(minH, Math.min(maxH, startH + delta));
+        dropdown.style.height = newH + 'px';
+        updateScrollFade();
+      }
+
+      function onPointerUp() {
+        if (!dragging) return;
+        dragging = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      }
+
+      handle.addEventListener('pointerdown', onPointerDown);
+      document.addEventListener('pointermove', onPointerMove);
+      document.addEventListener('pointerup', onPointerUp);
+    })();
+
+    // Close dropdown on Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && changesDropdownOpen) closeChangesDropdown();
+    });
+
+    function renderMatchweek(week) {
+      const weekData = scheduleData.matchweeks[week];
+      if (!weekData) {
+        document.getElementById('content').innerHTML = '<div class="loading">No data for this matchweek.</div>';
+        return;
+      }
+
+      // Group matches by date
+      const byDate = {};
+      weekData.matches.forEach(m => {
+        const key = m.date || 'TBD';
+        if (!byDate[key]) byDate[key] = [];
+        byDate[key].push(m);
+      });
+
+      const dateKeys = Object.keys(byDate).sort();
+
+      let html = `
+        <div class="week-header">
+          <div class="week-title">Matchweek ${week}</div>
+          <div class="week-dates">${weekData.date_range || ''}</div>
+        </div>
+      `;
+
+      dateKeys.forEach(dateKey => {
+        const matches = byDate[dateKey];
+
+        // ── Date group header ──
+        html += `
+          <div class="date-group-header">
+            <span>${formatDateShort(dateKey)}</span>
+            <span class="dg-line"></span>
+          </div>
+        `;
+
+        html += `<div class="matches">`;
+
+        // Sort: changed first, then by time
+        matches.sort((a, b) => {
+          if (a.changed && !b.changed) return -1;
+          if (!a.changed && b.changed) return 1;
+          return (a.time || '').localeCompare(b.time || '');
+        });
+
+        matches.forEach(m => {
+          const isChanged = m.changed === true;
+          const isCompleted = m.status === 'completed';
+          const isLive = m.status === 'live';
+
+          let centerHtml = '';
+          if (isCompleted && m.score) {
+            // Completed: show score + date + kickoff times
+            const etTime = ukToET(m.time, m.date);
+            centerHtml = `
+              <div class="match-score">${m.score}</div>
+              <div class="match-status status-completed">FT</div>
+              <div class="match-time-row" style="margin-top:4px">
+                <span class="tz-label">UK</span>
+                <span class="match-time" style="font-size:0.78rem">${formatTime(m.time)}</span>
+                <span class="time-divider"></span>
+                <span class="tz-label">ET</span>
+                <span class="match-time" style="font-size:0.78rem">${etTime}</span>
+              </div>
+            `;
+          } else if (isLive) {
+            centerHtml = `
+              <div class="match-score">${m.score || '0–0'}</div>
+              <div class="match-status status-live">● LIVE</div>
+            `;
+          } else {
+            // ── Scheduled: show times in both zones ──
+            const etTime = ukToET(m.time, m.date);
+            const updatedClass = isChanged ? ' updated' : '';
+
+            // Old times (strikethrough) if changed
+            let oldTimesHtml = '';
+            if (isChanged && m.old_time) {
+              const oldET = ukToET(m.old_time, m.date);
+              oldTimesHtml = `
+                <div class="old-time">UK ${formatTime(m.old_time)} · ET ${oldET}</div>
+              `;
+            }
+
+            centerHtml = `
+              ${oldTimesHtml}
+              <div class="match-time-row">
+                <span class="tz-label${updatedClass}">UK</span>
+                <span class="match-time${updatedClass}">${formatTime(m.time)}</span>
+                <span class="time-divider"></span>
+                <span class="tz-label${updatedClass}">ET</span>
+                <span class="match-time${updatedClass}">${etTime}</span>
+              </div>
+              <div class="match-date-line">${formatDate(m.date)}</div>
+            `;
+          }
+
+          html += `
+            <div class="match-card${isChanged ? ' changed' : ''}">
+              <div class="team home">
+                <div class="team-crest">${teamAbbrev(m.home)}</div>
+                ${m.home}
+              </div>
+              <div class="match-center">${centerHtml}</div>
+              <div class="team away">
+                ${m.away}
+                <div class="team-crest">${teamAbbrev(m.away)}</div>
+              </div>
+              ${m.venue ? `<div class="venue-line">${m.venue}</div>` : ''}
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+      });
+
+      document.getElementById('content').innerHTML = html;
+    }
+
+    // ─── Auto-refresh every 5 minutes ───
+    loadSchedule();
+    setInterval(loadSchedule, 5 * 60 * 1000);
+
+
+    // ═══════════════════════════════════════
+    // Email Panel
+    // ═══════════════════════════════════════
+    let emailPanelOpen = false;
+    let subscriberData = { subscribers: [], env_recipients: [], smtp_configured: false, email_enabled: false };
+
+    function showToast(msg, duration = 3000) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    function toggleEmailPanel() {
+      emailPanelOpen = !emailPanelOpen;
+      const panel = document.getElementById('emailPanel');
+      const btn = document.getElementById('emailToggleBtn');
+      panel.classList.toggle('visible', emailPanelOpen);
+      btn.classList.toggle('open', emailPanelOpen);
+      if (emailPanelOpen) loadSubscribers();
+    }
+
+    async function loadSubscribers() {
+      subscriberData = {
+        subscribers: lsGet(STORAGE_KEY_SUBS, []),
+        env_recipients: [],
+        smtp_configured: !!lsGet(STORAGE_KEY_SMTP, null),
+        email_enabled: !!lsGet(STORAGE_KEY_SMTP, null),
+      };
+      renderSubscribers();
+    }
+
+    function renderSubscribers() {
+      const { subscribers, env_recipients, smtp_configured, email_enabled } = subscriberData;
+
+      // SMTP badge
+      const badge = document.getElementById('smtpBadge');
+      if (smtp_configured) {
+        badge.textContent = 'SMTP ready';
+        badge.className = 'smtp-badge configured';
+      } else {
+        badge.textContent = 'SMTP not set';
+        badge.className = 'smtp-badge not-configured';
+      }
+
+      // Build combined list: env recipients (read-only) + UI subscribers
+      const list = document.getElementById('subscriberList');
+      let html = '';
+
+      // Environment recipients
+      env_recipients.forEach(email => {
+        const initials = email.substring(0, 2).toUpperCase();
+        html += `
+          <div class="subscriber-row">
+            <div class="sub-avatar">${initials}</div>
+            <div class="sub-info">
+              <div class="sub-name">${email.split('@')[0]}</div>
+              <div class="sub-email">${email}</div>
+            </div>
+            <span class="sub-source">ENV</span>
+          </div>
+        `;
+      });
+
+      // UI-managed subscribers
+      subscribers.forEach(sub => {
+        const initials = (sub.name || sub.email).substring(0, 2).toUpperCase();
+        const activeClass = sub.active ? '' : ' inactive';
+        const toggleClass = sub.active ? 'on' : 'off';
+        html += `
+          <div class="subscriber-row${activeClass}">
+            <div class="sub-avatar">${initials}</div>
+            <div class="sub-info">
+              <div class="sub-name">${sub.name || sub.email.split('@')[0]}</div>
+              <div class="sub-email">${sub.email}</div>
+            </div>
+            <div class="sub-actions">
+              <button class="sub-toggle ${toggleClass}"
+                onclick="toggleSubscriber('${sub.email}')" title="Toggle active"></button>
+              <button class="btn-danger-ghost"
+                onclick="removeSubscriber('${sub.email}')">Remove</button>
+            </div>
+          </div>
+        `;
+      });
+
+      if (!env_recipients.length && !subscribers.length) {
+        html = '<div class="empty-subs">No subscribers yet. Add an email above to receive change alerts.</div>';
+      }
+
+      list.innerHTML = html;
+
+      // Count
+      const activeCount = subscribers.filter(s => s.active).length + env_recipients.length;
+      document.getElementById('subCount').textContent =
+        `${activeCount} active subscriber${activeCount !== 1 ? 's' : ''}`;
+    }
+
+    async function addSubscriber() {
+      const emailInput = document.getElementById('newSubEmail');
+      const nameInput = document.getElementById('newSubName');
+      const email = emailInput.value.trim().toLowerCase();
+      const name = nameInput.value.trim();
+
+      if (!email || !email.includes('@') || !email.split('@')[1].includes('.')) {
+        showToast('Enter a valid email address.');
+        emailInput.focus();
+        return;
+      }
+
+      const subs = lsGet(STORAGE_KEY_SUBS, []);
+      if (subs.some(s => s.email === email)) {
+        showToast('This email is already subscribed.');
+        return;
+      }
+
+      subs.push({ email, name: name || email.split('@')[0], active: true, added: today() });
+      lsSet(STORAGE_KEY_SUBS, subs);
+      emailInput.value = '';
+      nameInput.value = '';
+      showToast(`${email} added to notifications.`);
+      loadSubscribers();
+    }
+
+    async function removeSubscriber(email) {
+      if (!confirm(`Remove ${email} from notifications?`)) return;
+      let subs = lsGet(STORAGE_KEY_SUBS, []);
+      subs = subs.filter(s => s.email !== email);
+      lsSet(STORAGE_KEY_SUBS, subs);
+      showToast(`${email} removed.`);
+      loadSubscribers();
+    }
+
+    async function toggleSubscriber(email) {
+      const subs = lsGet(STORAGE_KEY_SUBS, []);
+      const s = subs.find(s => s.email === email);
+      if (s) s.active = !s.active;
+      lsSet(STORAGE_KEY_SUBS, subs);
+      loadSubscribers();
+    }
+
+    async function sendTestEmail() {
+      const smtp = lsGet(STORAGE_KEY_SMTP, null);
+      if (!smtp || !smtp.serviceId) {
+        showToast('Set up EmailJS first (click ⚙ in the email panel header).');
+        return;
+      }
+      const subs = lsGet(STORAGE_KEY_SUBS, []).filter(s => s.active);
+      if (!subs.length) { showToast('No active subscribers.'); return; }
+      if (!confirm(`Send a test email to ${subs.length} subscriber(s)?`)) return;
+
+      showToast('Sending test…');
+      try {
+        for (const sub of subs) {
+          await emailjs.send(smtp.serviceId, smtp.templateId, {
+            to_email: sub.email,
+            to_name: sub.name || sub.email,
+            subject: '⚽ EPL Tracker — Test Email',
+            message: `This is a test notification from EPL Match Tracker. If schedule changes are detected, you'll get an alert like this.`,
+          }, smtp.publicKey);
+        }
+        showToast(`Test email sent to ${subs.length} recipient(s).`);
+      } catch (err) {
+        showToast('Email failed: ' + (err.text || err.message || err));
+      }
+    }
+
+    // ── EmailJS change notification ──
+    async function sendEmailJSNotification(changes) {
+      const smtp = lsGet(STORAGE_KEY_SMTP, null);
+      if (!smtp || !smtp.serviceId) return;
+      const subs = lsGet(STORAGE_KEY_SUBS, []).filter(s => s.active);
+      if (!subs.length) return;
+
+      let lines = changes.map(c => {
+        const oldET = ukToET(c.old_time, c.new_date || c.old_date);
+        const newET = ukToET(c.new_time, c.new_date || c.old_date);
+        return `${c.home} vs ${c.away} (MW ${c.matchweek}): UK ${c.old_time}→${c.new_time} / ET ${oldET}→${newET}`;
+      }).join('\n');
+
+      try {
+        for (const sub of subs) {
+          await emailjs.send(smtp.serviceId, smtp.templateId, {
+            to_email: sub.email,
+            to_name: sub.name || sub.email,
+            subject: `⚽ EPL Schedule Changes — ${changes.length} update(s)`,
+            message: `The following match times changed:\n\n${lines}`,
+          }, smtp.publicKey);
+        }
+      } catch (err) {
+        console.error('EmailJS notification failed:', err);
+      }
+    }
+
+    // Allow Enter key in the email input
+    document.getElementById('newSubEmail').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addSubscriber();
+    });
+
+
+    // ═══════════════════════════════════════
+    // EmailJS Config Modal
+    // ═══════════════════════════════════════
+    function openSmtpModal() {
+      const cfg = lsGet(STORAGE_KEY_SMTP, {});
+      document.getElementById('ejsPublicKey').value = cfg.publicKey || '';
+      document.getElementById('ejsServiceId').value = cfg.serviceId || '';
+      document.getElementById('ejsTemplateId').value = cfg.templateId || '';
+      document.getElementById('smtpModal').classList.add('open');
+    }
+
+    function closeSmtpModal() {
+      document.getElementById('smtpModal').classList.remove('open');
+    }
+
+    function saveSmtpConfig() {
+      const publicKey = document.getElementById('ejsPublicKey').value.trim();
+      const serviceId = document.getElementById('ejsServiceId').value.trim();
+      const templateId = document.getElementById('ejsTemplateId').value.trim();
+      if (!publicKey || !serviceId || !templateId) {
+        showToast('All three fields are required.');
+        return;
+      }
+      lsSet(STORAGE_KEY_SMTP, { publicKey, serviceId, templateId });
+      showToast('EmailJS settings saved.');
+      closeSmtpModal();
+      loadSubscribers(); // refresh badge
+    }
+
+    function clearSmtpConfig() {
+      if (!confirm('Remove EmailJS configuration?')) return;
+      localStorage.removeItem(STORAGE_KEY_SMTP);
+      showToast('EmailJS settings cleared.');
+      closeSmtpModal();
+      loadSubscribers();
+    }
+
+    // Close modal on overlay click or Escape
+    document.getElementById('smtpModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeSmtpModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('smtpModal').classList.contains('open'))
+        closeSmtpModal();
+    });
+  </script>
+</body>
+</html>
