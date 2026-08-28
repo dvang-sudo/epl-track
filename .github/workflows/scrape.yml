@@ -1,0 +1,55 @@
+# .github/workflows/scrape.yml
+# Runs the scraper 3x daily (Mountain Time → UTC offsets) and publishes to GitHub Pages.
+
+name: Scrape & Publish EPL Fixtures
+
+on:
+  schedule:
+    # 06:00 MT = 12:00 UTC (MST) or 12:00 UTC (MDT)
+    - cron: "0 12 * * *"
+    # 14:00 MT = 20:00 UTC
+    - cron: "0 20 * * *"
+    # 22:00 MT = 04:00 UTC (next day)
+    - cron: "0 4 * * *"
+  workflow_dispatch: # Allow manual runs from the Actions tab
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  scrape-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run scraper
+        run: python scrape.py
+
+      - name: Commit updated schedule.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add schedule.json
+          git diff --cached --quiet || git commit -m "Update schedule.json [$(date -u +%Y-%m-%dT%H:%M:%SZ)]"
+          git push
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .
+          # Only publish the files the site needs
+          exclude_assets: ".github,scrape.py,requirements.txt,.gitignore,LICENSE"
